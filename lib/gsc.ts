@@ -2,11 +2,21 @@ import { google } from 'googleapis';
 
 const SCOPES = ['https://www.googleapis.com/auth/webmasters.readonly'];
 
+function getRedirectUri() {
+  if (process.env.GOOGLE_REDIRECT_URI) {
+    return process.env.GOOGLE_REDIRECT_URI;
+  }
+  const baseUrl = process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : 'http://localhost:3000';
+  return `${baseUrl}/api/gsc/callback`;
+}
+
 export function getOAuth2Client() {
   return new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URI
+    getRedirectUri()
   );
 }
 
